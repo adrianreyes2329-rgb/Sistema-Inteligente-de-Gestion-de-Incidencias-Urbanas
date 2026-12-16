@@ -1,0 +1,24 @@
+<header class="navbar">
+    <a href="{{ url_for('index') }}" class="logo" title="Ir al inicio">
+        <i class="fa-solid fa-location-dot"></i>
+        Reporta<span>PTY</span>
+    </a>
+
+    <nav>
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Inicio</a>
+        <a href="{{ url_for('reportar') }}" {% if request.endpoint == 'reportar' %}class="active"{% endif %}>Reportar incidencia</a>
+        <a href="{{ url_for('mapa') }}" {% if request.endpoint == 'mapa' %}class="active"{% endif %}>Mapa</a>
+
+        {% if session.get('rol') == 'Administrador' %}
+            <a href="{{ url_for('admin') }}" {% if request.endpoint == 'admin' %}class="active"{% endif %}>Administración</a>
+        {% endif %}
+
+        {% if session.get('id_usuario') %}
+            <span style="font-size:14px; color:#8994a5;">Hola, {{ session.get('nombre') }}</span>
+            <a href="{{ url_for('cerrar_sesion') }}">Salir</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}class="active"{% endif %}>Iniciar sesión</a>
+            <a href="{{ url_for('registro') }}" {% if request.endpoint == 'registro' %}class="active"{% endif %}>Registrarse</a>
+        {% endif %}
+    </nav>
+</header>

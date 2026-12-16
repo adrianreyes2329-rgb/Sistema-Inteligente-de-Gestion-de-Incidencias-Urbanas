@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración | ReportaPTY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- MENU DE NAVEGACION -->
+    <header class="navbar">
+        <a href="{{ url_for('index') }}" class="logo" title="Ir al inicio">
+            <i class="fa-solid fa-location-dot"></i>
+            Reporta<span>PTY</span>
+        </a>
+
+        <nav>
+            <a href="{{ url_for('index') }}">Inicio</a>
+            <a href="{{ url_for('reportar') }}">Reportar incidencia</a>
+            <a href="{{ url_for('mapa') }}">Mapa</a>
+            <a href="{{ url_for('admin') }}" class="active">Administración</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- MENSAJES DEL SISTEMA -->
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alerta {{ categoria }}">
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ENCABEZADO -->
+        <section class="seccion">
+            <div class="section-heading">
+                <div>
+                    <span class="etiqueta">PANEL DE CONTROL</span>
+                    <h2>Administración de incidencias</h2>
+                </div>
+            </div>
+
+            <!-- ESTADISTICAS -->
+            <div class="estadisticas">
+                <div class="stat-card">
+                    <div class="stat-icon azul">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <h2>{{ total }}</h2>
+                        <p>Total de reportes</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon naranja">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <h2>{{ pendientes }}</h2>
+                        <p>Pendientes</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon verde">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <h2>{{ resueltos }}</h2>
+                        <p>Resueltos</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESUMEN POR CATEGORIA -->
+        {% if resumen %}
+        <section class="seccion">
+            <div class="section-heading">
+                <div>
+                    <span class="etiqueta">RESUMEN</span>
+                    <h2>Incidencias por categoría</h2>
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            {% for estado in estados %}
+                                <th>{{ estado }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for categoria, por_estado in resumen.items() %}
+                        <tr>
+                            <td>{{ categoria }}</td>
+                            {% for estado in estados %}
+                                <td>{{ por_estado[estado] }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- FILTROS Y TABLA -->
+        <section class="seccion">
+            <div class="section-heading">
+                <div>
+                    <span class="etiqueta">GESTIÓN</span>
+                    <h2>Todas las incidencias</h2>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ url_for('admin') }}" style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; margin-bottom:20px;">
+                <div>
+                    <label for="filtro-estado"><strong>Estado</strong></label><br>
+                    <select id="filtro-estado" name="estado" onchange="this.form.submit()" style="padding:10px 14px; border-radius:8px; border:1px solid #d0d7e2;">
+                        <option value="">Todos</option>
+                        {% for estado in estados %}
+                            <option value="{{ estado }}" {% if estado == filtro_estado %}selected{% endif %}>{{ estado }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtro-categoria"><strong>Categoría</strong></label><br>
+                    <select id="filtro-categoria" name="categoria" onchange="this.form.submit()" style="padding:10px 14px; border-radius:8px; border:1px solid #d0d7e2;">
+                        <option value="">Todas</option>
+                        {% for categoria in categorias %}
+                            <option value="{{ categoria }}" {% if categoria == filtro_categoria %}selected{% endif %}>{{ categoria }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if filtro_estado or filtro_categoria %}
+                    <a href="{{ url_for('admin') }}" class="ver-todos">
+                        <i class="fa-solid fa-xmark"></i> Limpiar filtros
+                    </a>
+                {% endif %}
+            </form>
+
+            {% if reportes %}
+                <p style="margin-bottom:12px;">Mostrando {{ reportes|length }} de {{ total }} reportes.</p>
+
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Incidencia</th>
+                                <th>Ubicación</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Cambiar estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for reporte in reportes %}
+                            <tr>
+                                <td>#{{ reporte.id }}</td>
+                                <td>
+                                    <strong>{{ reporte.categoria }}</strong><br>
+                                    <small>{{ reporte.descripcion|truncate(70) }}</small>
+                                    {% if reporte.foto %}
+                                        <br><a href="{{ url_for('static', filename='uploads/' ~ reporte.foto) }}" target="_blank"><small><i class="fa-solid fa-image"></i> Ver foto</small></a>
+                                    {% endif %}
+                                </td>
+                                <td>{{ reporte.ubicacion }}</td>
+                                <td>{{ reporte.fecha }}</td>
+                                <td>
+                                    <span class="estado estado-{{ reporte.estado|lower|replace(' ', '-') }}">
+                                        {{ reporte.estado }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('actualizar_estado', id=reporte.id) }}" style="display:flex; gap:8px;">
+                                        <select name="estado" style="padding:8px; border-radius:8px; border:1px solid #d0d7e2;">
+                                            {% for opcion in estados %}
+                                                <option value="{{ opcion }}" {% if opcion == reporte.estado %}selected{% endif %}>
+                                                    {{ opcion }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn-primary" style="padding:8px 14px; border:none; cursor:pointer;">
+                                            Guardar
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('eliminar', id=reporte.id) }}" onsubmit="return confirm('¿Eliminar el reporte #{{ reporte.id }}? Esta acción no se puede deshacer.');">
+                                        <button type="submit" title="Eliminar reporte" style="padding:8px 12px; border:none; border-radius:8px; background:#fde8e8; color:#c0392b; cursor:pointer;">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% elif total %}
+                <div class="vacio">
+                    <i class="fa-solid fa-filter"></i>
+                    <h3>Ningún reporte coincide con los filtros</h3>
+                    <a href="{{ url_for('admin') }}" class="btn-primary">Limpiar filtros</a>
+                </div>
+            {% else %}
+                <div class="vacio">
+                    <i class="fa-solid fa-inbox"></i>
+                    <h3>Aún no hay reportes</h3>
+                    <p>Cuando los ciudadanos reporten incidencias aparecerán aquí.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- PIE DE PAGINA -->
+    <footer>
+        <div class="logo">
+            <i class="fa-solid fa-location-dot"></i>
+            Reporta<span>PTY</span>
+        </div>
+
+        <p>Tu comunidad, tu voz. © 2026 ReportaPTY.</p>
+        <p>Proyecto Integrador Universitario</p>
+    </footer>
+
+</body>
+</html>
