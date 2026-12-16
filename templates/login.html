@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | ReportaPTY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    {% include '_navbar.html' %}
+
+    <main>
+        <section class="formulario-contenedor" style="max-width:460px;">
+            <div class="formulario-intro">
+                <span class="etiqueta">ACCESO</span>
+                <h1>Iniciar sesión</h1>
+            </div>
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alerta {{ categoria }}">{{ mensaje }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}" class="formulario">
+                <input type="hidden" name="siguiente" value="{{ siguiente }}">
+
+                <label for="correo">Correo electrónico *</label>
+                <input type="email" id="correo" name="correo" required maxlength="120">
+
+                <label for="clave">Contraseña *</label>
+                <input type="password" id="clave" name="clave" required>
+
+                <button type="submit" class="btn-enviar">
+                    <i class="fa-solid fa-right-to-bracket"></i> Entrar
+                </button>
+
+                <p class="ayuda" style="text-align:center;">
+                    ¿No tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate</a>
+                </p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
