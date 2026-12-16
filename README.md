@@ -204,5 +204,3 @@ git branch -M main
 git remote add origin https://github.com/USUARIO/reportapty.git
 git push -u origin main
 ```
-
-Sugerencia de división de roles: **frontend** (plantillas y CSS), **backend** (`gestor_datos.py`, rutas), **mapa** (`servicios_mapa.py`, Leaflet) y **no-code y documentación** (`integracion_nocode.py`, Make, README). Cada integrante trabaja en una rama (`git checkout -b feature/nombre`), hace commits frecuentes y abre un *pull request* hacia `main`.
