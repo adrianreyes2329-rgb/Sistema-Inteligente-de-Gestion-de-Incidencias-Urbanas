@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReportaPTY | Tu comunidad, tu voz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- MENU DE NAVEGACION -->
+    {% include '_navbar.html' %}
+
+    <!-- MENSAJES DEL SISTEMA -->
+    <main>
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alerta {{ categoria }}">
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- SECCION PRINCIPAL -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="etiqueta">PARTICIPACIÓN CIUDADANA</span>
+
+                <h1>Tu comunidad,<br>
+                    <span>tu voz.</span>
+                </h1>
+
+                <p>
+                    Ayúdanos a construir un Panamá mejor.
+                    Reporta problemas de tu comunidad y
+                    contribuye a encontrar soluciones.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('reportar') }}" class="btn-primary">
+                        <i class="fa-solid fa-plus"></i>
+                        Reportar un problema
+                    </a>
+
+                    <a href="{{ url_for('mapa') }}" class="btn-secondary">
+                        Ver mapa
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-icon">
+                <i class="fa-solid fa-city"></i>
+                <div class="hero-circle"></div>
+            </div>
+        </section>
+
+        <!-- ESTADISTICAS -->
+        <section class="estadisticas">
+            <div class="stat-card">
+                <div class="stat-icon azul">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <div>
+                    <h2>{{ total }}</h2>
+                    <p>Reportes registrados</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon naranja">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <h2>{{ pendientes }}</h2>
+                    <p>Reportes pendientes</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon verde">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <h2>{{ resueltos }}</h2>
+                    <p>Problemas resueltos</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIAS -->
+        <section class="seccion">
+            <div class="section-heading">
+                <div>
+                    <span class="etiqueta">¿QUÉ PODEMOS MEJORAR?</span>
+                    <h2>Reporta una incidencia</h2>
+                </div>
+            </div>
+
+            <div class="categorias">
+
+                <div class="categoria-card">
+                    <i class="fa-solid fa-road"></i>
+                    <h3>Baches</h3>
+                    <p>Problemas en calles y carreteras.</p>
+                </div>
+
+                <div class="categoria-card">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <h3>Alumbrado</h3>
+                    <p>Luminarias dañadas o apagadas.</p>
+                </div>
+
+                <div class="categoria-card">
+                    <i class="fa-solid fa-trash"></i>
+                    <h3>Basura</h3>
+                    <p>Acumulación de residuos.</p>
+                </div>
+
+                <div class="categoria-card">
+                    <i class="fa-solid fa-droplet"></i>
+                    <h3>Fugas de agua</h3>
+                    <p>Fugas y problemas de tuberías.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- REPORTES RECIENTES -->
+        <section class="seccion">
+            <div class="section-heading">
+                <div>
+                    <span class="etiqueta">ACTIVIDAD CIUDADANA</span>
+                    <h2>Reportes recientes</h2>
+                </div>
+
+                <a href="{{ url_for('admin') }}" class="ver-todos">
+                    Ver todos <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if recientes %}
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Incidencia</th>
+                                <th>Ubicación</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for reporte in recientes %}
+                            <tr>
+                                <td>{{ reporte.categoria }}</td>
+                                <td>{{ reporte.ubicacion }}</td>
+                                <td>{{ reporte.fecha }}</td>
+                                <td>
+                                    <span class="estado estado-{{ reporte.estado|lower|replace(' ', '-') }}">
+                                        {{ reporte.estado }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="vacio">
+                    <i class="fa-solid fa-inbox"></i>
+                    <h3>Aún no hay reportes</h3>
+                    <p>¡Sé el primero en reportar un problema en tu comunidad!</p>
+                    <a href="{{ url_for('reportar') }}" class="btn-primary">
+                        Crear primer reporte
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- LLAMADO A LA ACCION -->
+        <section class="llamada">
+            <h2>¡Construyamos un mejor Panamá!</h2>
+            <p>Tu participación puede marcar la diferencia en tu comunidad.</p>
+            <a href="{{ url_for('reportar') }}" class="btn-primary">
+                Reportar ahora
+            </a>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PAGINA -->
+    <footer>
+        <div class="logo">
+            <i class="fa-solid fa-location-dot"></i>
+            Reporta<span>PTY</span>
+        </div>
+
+        <p>Tu comunidad, tu voz. © 2026 ReportaPTY.</p>
+        <p>Proyecto Integrador Universitario</p>
+    </footer>
+
+</body>
+</html>
